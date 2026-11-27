@@ -2,7 +2,7 @@
   "name": "abm-extension",
   "version": "2.0.4",
   "private": true,
-  "description": "ABM（a browser mcp） 浏览器扩展",
+  "description": "ABM (a browser mcp) Chrome extension",
   "type": "module",
   "scripts": {
     "test": "node test/parity.mjs && node test/protocol.test.mjs && node test/attribution.test.mjs && node test/popup-layout.test.mjs && node test/popup-i18n.test.mjs && node test/ui-language.test.mjs && node test/tool-errors-language.test.mjs && node test/storage.test.mjs && node test/host-input.test.mjs && node test/permissions.test.mjs && node test/injection-contract.test.mjs && node test/inject-script.test.mjs && node test/bridge-video.test.mjs && node test/bridge-origin.test.mjs && node test/external-connect.test.mjs && node test/icon.test.mjs && node test/reuse.test.mjs && node test/navigate.test.mjs && node test/manifest-key.test.mjs && node test/release-workflow.test.mjs && node test/release-notes.test.mjs",

@@ -1,90 +1,92 @@
-# ABM（a browser mcp）浏览器扩展
+# ABM (a browser mcp) Browser Extension
 
-ABM 是 **a browser mcp** 的简称。本仓库是 ABM 的 Chrome 扩展端，开源。它把用户自己的浏览器连接到 ABM 托管服务，让 MCP 客户端执行页面自动化、数据提取、网络检查和文件/视频投递。
+English | [简体中文](README-zh.md)
 
-- 官方服务：https://abm.borgle.io
-- 文档索引：[docs/README.md](docs/README.md)
-- 架构设计：[docs/architecture.md](docs/architecture.md)
-- 详细设计：[docs/detailed-design.md](docs/detailed-design.md)
-- 数据流：[docs/data-flow.md](docs/data-flow.md)
-- 使用场景：[docs/scenarios.md](docs/scenarios.md)
-- 隐私政策：[docs/PRIVACY.md](docs/PRIVACY.md)
-- 发布与签名：[docs/RELEASING.md](docs/RELEASING.md)
+ABM is short for **a browser mcp**. This repository is the open-source Chrome extension side of ABM. It connects the user's own browser to the ABM hosted service, letting MCP clients perform page automation, data extraction, network inspection, and file/video delivery.
 
-## 功能
+- Official service: https://abm.borgle.io
+- Documentation index: [docs/README.md](docs/README.md)
+- Architecture: [docs/architecture.md](docs/architecture.md)
+- Detailed design: [docs/detailed-design.md](docs/detailed-design.md)
+- Data flow: [docs/data-flow.md](docs/data-flow.md)
+- Usage scenarios: [docs/scenarios.md](docs/scenarios.md)
+- Privacy policy: [docs/PRIVACY.md](docs/PRIVACY.md)
+- Releasing and signing: [docs/RELEASING.md](docs/RELEASING.md)
 
-- 标签管理：导航、创建、查询、更新、激活和关闭；按站点、同源或 `reuseKey` 复用标签。
-- 页面自动化：等待元素、点击、填表、键盘输入、CDP 鼠标点击和滚动。
-- 页面数据：提取 DOM、读取 `window`/`document`、在 MAIN world 执行脚本；页面 CSP 禁止 eval 时自动用 CDP 兜底。
-- 网络与文件：拦截并检查网络请求，上传 base64、URL 或本地路径文件。
-- 视频投递：URL 源由扩展直连；bridge 仅用于必须中继的场景；本机大文件优先使用本地路径注入。
-- 连接与通知：WebSocket 自动重连、Key 失效处理、通知角标和可信视频桥配置。
-- 一键连接：控制台可通过受信外部消息写入服务器地址和 API Key，扩展校验同源后保存并连接。
-- 中英文界面：popup 默认跟随 Chrome UI 语言（其他语言回退英文），支持手动切换，选择保存在 `abm.lang`；扩展名称和描述随 Chrome 语言本地化。
-- 工具描述和工具错误使用英文规范文案，页面内提示按界面语言本地化。
+## Features
 
-## 快速开始
+- Tab management: navigate, create, query, update, activate, and close; reuse tabs by site, same origin, or `reuseKey`.
+- Page automation: wait for elements, click, fill forms, type with the keyboard, CDP mouse clicks, and scrolling.
+- Page data: extract the DOM, read `window`/`document`, and execute scripts in the MAIN world; automatically fall back to CDP when the page CSP blocks eval.
+- Network and files: intercept and inspect network requests; upload base64, URL, or local-path files.
+- Video delivery: URL sources are fetched directly by the extension; the bridge is used only when relaying is unavoidable; large local files prefer local-path injection.
+- Connection and notices: automatic WebSocket reconnection, API key invalidation handling, notification badges, and trusted video bridge configuration.
+- One-click connect: the console can write the server address and API key through trusted external messages; the extension validates same-origin before saving and connecting.
+- Chinese/English UI: the popup follows the Chrome UI language by default (other languages fall back to English), supports manual switching, and stores the choice in `abm.lang`; the extension name and description are localized with the Chrome language.
+- Tool descriptions and tool errors use standardized English copy; in-page prompts are localized to the UI language.
 
-### 1. 获取 API Key
+## Quick start
 
-打开 [ABM 官方服务](https://abm.borgle.io)，创建 API Key 后即可免费使用。
+### 1. Get an API key
 
-### 2. 加载扩展
+Open the [ABM official service](https://abm.borgle.io), create an API key, and start using it for free.
 
-1. 克隆本仓库。
-2. 打开 `chrome://extensions`，启用开发者模式。
-3. 点击“加载已解压的扩展程序”，选择本仓库目录。
-4. 打开扩展 popup，填写服务地址和 API Key。
+### 2. Load the extension
 
-扩展源码可直接加载，不需要构建步骤。`npm install` 只用于运行测试、生成预览和打包。
+1. Clone this repository.
+2. Open `chrome://extensions` and enable Developer mode.
+3. Click "Load unpacked" and select this repository directory.
+4. Open the extension popup and enter the server address and API key.
 
-服务地址默认是：
+The extension source can be loaded directly with no build step. `npm install` is only needed to run tests, generate previews, and package the extension.
+
+The default server address is:
 
 ```text
 https://abm.borgle.io
 ```
 
-扩展会自动派生 WebSocket 地址：
+The extension derives the WebSocket URL automatically:
 
 ```text
 wss://<server>/api/v1/extension/ws
 ```
 
-API Key 格式：
+API key format:
 
 ```text
 abm_<public-prefix>_<secret>
 ```
 
-需要控制该浏览器连接的 MCP 客户端必须使用同一把 Key。
+MCP clients that control this browser connection must use the same key.
 
-## 工作方式
+## How it works
 
 ```text
-MCP 客户端 <-> ABM 托管服务 <-> WebSocket（abm/1） <-> Chrome 扩展 <-> 页面
+MCP client <-> ABM hosted service <-> WebSocket (abm/1) <-> Chrome extension <-> page
 ```
 
-扩展主动连接 ABM 服务，只执行已认证的工具请求；页面操作结果通过 ABM 服务返回给 MCP 客户端。消息使用 `abm/1` 信封：
+The extension connects outbound to the ABM service and only executes authenticated tool requests; page operation results are returned to MCP clients through the ABM service. Messages use the `abm/1` envelope:
 
 ```json
 {"v":"abm/1","id":"message-id","type":"tool.invoke","payload":{}}
 ```
 
-扩展端只实现客户端协议，通过 WebSocket 连接 ABM 托管服务。
+The extension implements only the client side of the protocol and connects to the ABM hosted service over WebSocket.
 
-## 标签复用
+## Tab reuse
 
-`browser_navigate` 根据目标 URL 推导复用范围，不需要维护站点白名单：
+`browser_navigate` derives the reuse scope from the target URL, so no site allowlist needs to be maintained:
 
-| `reuse` | 复用范围 |
+| `reuse` | Reuse scope |
 | --- | --- |
-| `true` / `"site"`（默认） | 同主机，忽略 `www.`、`m.`、`mobile.` 前缀，不跨子域 |
-| `"origin"` | 协议、主机、端口完全一致 |
-| `false` | 总是新建标签 |
+| `true` / `"site"` (default) | Same host, ignoring the `www.`, `m.`, and `mobile.` prefixes; does not cross subdomains |
+| `"origin"` | Exact match on scheme, host, and port |
+| `false` | Always open a new tab |
 
-只复用属于 `abm:browser` 自动分组的标签，不会接管用户的私人标签页。同一站点需要多个独立工作标签时传 `reuseKey`：同一 key 始终落到同一个标签，首次出现会新建，不复用同站点其他标签。
+Only tabs in the `abm:browser` auto-group are reused; the user's private tabs are never taken over. When a site needs multiple independent working tabs, pass `reuseKey`: the same key always maps to the same tab, a new tab is created on first use, and other tabs on the same site are not reused.
 
-## 开发
+## Development
 
 ```bash
 npm install
@@ -93,40 +95,40 @@ npm run syntax
 npm run preview
 ```
 
-- `npm test`：单元测试和契约检查
-- `npm run syntax`：检查全部 JS 和 manifest 引用
-- `npm run preview`：生成 popup 预览
-- 打包、CRX 签名、GitHub Release 和 Chrome Web Store 发布见 [docs/RELEASING.md](docs/RELEASING.md)
+- `npm test`: unit tests and contract checks
+- `npm run syntax`: check all JS files and manifest references
+- `npm run preview`: generate the popup preview
+- For packaging, CRX signing, GitHub Releases, and Chrome Web Store publishing, see [docs/RELEASING.md](docs/RELEASING.md)
 
-目录概览：
+Directory overview:
 
 ```text
-src/             扩展后台、工具和连接逻辑
-inject-scripts/  ISOLATED/MAIN world 注入桥与执行器
-popup/           扩展设置和状态界面
-_locales/        扩展名称和描述的中英文资源
-test/            自动化测试
-docs/            架构、详细设计、数据流、场景、隐私和发布文档
+src/             Extension background, tools, and connection logic
+inject-scripts/  ISOLATED/MAIN world injection bridges and executors
+popup/           Extension settings and status UI
+_locales/        English and Chinese resources for the extension name and description
+test/            Automated tests
+docs/            Architecture, detailed design, data flow, scenarios, privacy, and release docs
 ```
 
-## 安全与隐私
+## Security and privacy
 
-- API Key 只保存在扩展本地存储，不向普通网页暴露。
-- 视频桥只接受 manifest `externally_connectable.matches` 中声明的可信来源。
-- 域名权限必须显式申请，用户可随时撤销。
-- 扩展不保存账号密码或账号会话 Cookie。
-- `browser_inject_script` 在 MAIN world 执行；页面 CSP 禁止 eval 时才会临时附加 CDP，并在执行后释放。
+- The API key is stored only in extension local storage and is never exposed to ordinary web pages.
+- The video bridge only accepts trusted origins declared in the manifest's `externally_connectable.matches`.
+- Host permissions must be requested explicitly and can be revoked by the user at any time.
+- The extension does not store account passwords or account session cookies.
+- `browser_inject_script` runs in the MAIN world; a CDP session is attached temporarily only when the page CSP blocks eval, and released after execution.
 
-完整的数据处理说明见 [隐私政策](docs/PRIVACY.md)。
+See the [privacy policy](docs/PRIVACY.md) for full data-handling details.
 
-## 贡献范围
+## Scope of contributions
 
-本仓库只维护 Chrome 扩展端；账号和托管服务相关问题请通过官方服务渠道反馈。扩展端的 Bug 和 PR 欢迎提交到本仓库。
+This repository only maintains the Chrome extension side; for account and hosted-service issues, please use the official service channels. Extension bugs and pull requests are welcome here.
 
-## 许可证
+## License
 
-扩展端代码采用 MIT 许可证。
+The extension code is licensed under MIT.
 
-## 鸣谢
+## Acknowledgements
 
-本扩展的浏览器自动化能力与交互设计根据 [X-MCP](https://github.com/xpzouying/x-mcp) 演化而来。感谢 `xpzouying` 及 X-MCP contributors 的公开工作。
+The browser automation capabilities and interaction design of this extension evolved from [X-MCP](https://github.com/xpzouying/x-mcp). Thanks to `xpzouying` and the X-MCP contributors for their public work.
