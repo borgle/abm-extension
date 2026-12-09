@@ -18,6 +18,7 @@ ABM is short for **a browser mcp**. This repository is the open-source Chrome ex
 - Tab management: navigate, create, query, update, activate, and close; reuse tabs by site, same origin, or `reuseKey`.
 - Page automation: wait for elements, click, fill forms, type with the keyboard, CDP mouse clicks, and scrolling.
 - Page data: extract the DOM, read `window`/`document`, and execute scripts in the MAIN world; automatically fall back to CDP when the page CSP blocks eval.
+- Screenshots: capture the viewport, the full page, or a single element through CDP and return it as an MCP image content block; optional downscale and download.
 - Network and files: intercept and inspect network requests; upload base64, URL, or local-path files.
 - Video delivery: URL sources are fetched directly by the extension; the bridge is used only when relaying is unavoidable; large local files prefer local-path injection.
 - Connection and notices: automatic WebSocket reconnection, API key invalidation handling, notification badges, and trusted video bridge configuration.

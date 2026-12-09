@@ -23,7 +23,7 @@ registerBuiltinTools();
 const extensionTools = listToolNames();
 
 console.log('工具注册');
-check(`扩展工具数量 = ${extensionTools.length}`, extensionTools.length === 19, `实际 ${extensionTools.length}`);
+check(`扩展工具数量 = ${extensionTools.length}`, extensionTools.length === 20, `实际 ${extensionTools.length}`);
 check('工具名称唯一', new Set(extensionTools).size === extensionTools.length);
 check('工具名称均为非空字符串', extensionTools.every((name) => typeof name === 'string' && name.length > 0));
 

@@ -67,7 +67,7 @@ flowchart TB
         Protocol[core/protocol.js]
         Storage[core/storage.js]
         Registry[tools/registry.js]
-        Tools[19 个 browser_* 工具]
+        Tools[20 个 browser_* 工具]
         Tabs[tabs.js / reuse.js]
         CDP[cdp.js]
         Inject[injectable.js]
@@ -112,7 +112,7 @@ flowchart TB
 | `src/core/ui-language.js` | 页面 toast 语言解析（`abm.lang` 优先，其次 Chrome UI 语言，非中文回退英文） |
 | `src/tools/registry.js` | 工具名到实例的注册表与分发 |
 | `src/tools/base.js` | 注入、标签定位、等待、统一结果 |
-| `src/tools/*.js` | 19 个浏览器工具实现 |
+| `src/tools/*.js` | 20 个浏览器工具实现 |
 | `src/tabs.js` | 标签查询宽限、自动分组、加载/导航等待 |
 | `src/reuse.js` | 标签复用范围纯函数（site / origin / key） |
 | `src/cdp.js` | `chrome.debugger` 生命周期、命令超时、空闲 detach |
@@ -146,7 +146,7 @@ flowchart TB
 
 ## 6. 工具模型
 
-服务端定义 23 个 `browser_*` 工具。扩展执行其中 19 个：
+服务端定义 24 个 `browser_*` 工具。扩展执行其中 20 个：
 
 - 页面与标签：`browser_navigate`、`browser_control`。
 - DOM：`browser_click`、`browser_fill`、`browser_keyboard`、`browser_wait_elements`、`browser_extract_data`、`browser_read_page_data`。
@@ -154,6 +154,7 @@ flowchart TB
 - 文件：`browser_upload_file`、`browser_set_files`、`browser_set_files_from_urls`、`browser_set_files_native`。
 - 视频：`browser_set_video_to_page`、`browser_download_video_from_url`。
 - CDP：`browser_network_intercept`、`browser_mouse_click`、`browser_mouse_scroll`、`browser_input_sequence`。
+- 截图：`browser_screenshot`（`Page.captureScreenshot`，视口/整页/元素三种模式，返回 image 内容块）。
 
 服务端执行：
 
@@ -256,7 +257,7 @@ flowchart TB
 | 语言 | 原生 ES Module，无构建 |
 | 连接 | `abm/1` WebSocket + `abm.v1` 子协议 |
 | 鉴权 | API Key（仅扩展） |
-| 工具 | `browser_*`，19 个扩展执行 + 4 个服务端 |
+| 工具 | `browser_*`，20 个扩展执行 + 4 个服务端 |
 | 标签复用 | 从目标 URL 推导，不维护站点白名单 |
 | 页面执行 | ISOLATED 桥 + MAIN world 执行器 |
 | 真实输入 | CDP |

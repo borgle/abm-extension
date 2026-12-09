@@ -54,7 +54,7 @@ ABM 是 **a browser mcp** 的简称。
 - `src/core/lifecycle.js`：service worker 初始化和恢复。
 - `src/core/external.js`：受信网页外部消息入口；一键连接校验来源同源并写入配置。
 - `src/tools/registry.js`：工具注册与分发。
-- `src/tools/*.js`：浏览器、DOM、上传、CDP 和页面数据操作（19 个扩展工具）。
+- `src/tools/*.js`：浏览器、DOM、上传、CDP 和页面数据操作（20 个扩展工具）。
 - `src/tabs.js` / `src/reuse.js`：标签等待、自动分组和复用范围。
 - `src/cdp.js` / `src/injectable.js`：CDP 生命周期和 MAIN/ISOLATED 注入。
 - `src/video/receiver.js` / `src/video/store.js`：视频桥外部消息和内存暂存。
@@ -113,7 +113,7 @@ WebSocket 关闭码只使用标准协议值，业务语义来自 `ABM_*`、`retr
 
 - 全部公开工具使用 `browser_*` 命名。
 - 工具名称和参数与服务端架构契约一致。
-- 扩展注册 19 个浏览器工具；`browser_open_session`、`browser_close_session`、`browser_stage_video`、`browser_send_notice` 由服务端执行。
+- 扩展注册 20 个浏览器工具；`browser_open_session`、`browser_close_session`、`browser_stage_video`、`browser_send_notice` 由服务端执行。
 - 工具结果必须可序列化并限制体积。
 - 工具描述和工具错误使用英文规范文案；面向用户的 popup 与页面提示按 `abm.lang` 本地化。
 - 长任务遵守超时和取消规则。

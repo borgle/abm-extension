@@ -138,15 +138,17 @@ export function isDebuggerAttached(tabId) {
  * @param {number} tabId
  * @param {string} method 如 `Input.dispatchMouseEvent`
  * @param {object} [params]
+ * @param {number} [timeoutMs] 单独放宽超时（整页截图等慢命令用），缺省 COMMAND_TIMEOUT_MS
  */
-export async function sendCommand(tabId, method, params) {
+export async function sendCommand(tabId, method, params, timeoutMs) {
   if (!attachedTabs.has(tabId)) throw new Error(`Tab ${tabId} is not attached to the debugger. Call start first.`);
+  const timeout = timeoutMs ?? COMMAND_TIMEOUT_MS;
   incrementInFlight(tabId);
   try {
     return await withTimeout(
       chrome.debugger.sendCommand({ tabId }, method, params),
-      COMMAND_TIMEOUT_MS,
-      `CDP command ${method} did not respond within ${COMMAND_TIMEOUT_MS}ms`,
+      timeout,
+      `CDP command ${method} did not respond within ${timeout}ms`,
     );
   } finally {
     decrementInFlight(tabId);

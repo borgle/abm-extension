@@ -474,10 +474,17 @@ class WebSocketClient {
       } else {
         response = {
           status: 'ok',
-          content: (result.content || []).map((item) => ({
-            type: 'text',
-            text: typeof item.text === 'string' ? item.text : JSON.stringify(item),
-          })),
+          content: (result.content || []).map((item) => {
+            // 图片内容块（browser_screenshot）原样透传，服务端会转成 MCP ImageContent；
+            // 其余类型一律降级成文本，保证旧协议消费方不受影响。
+            if (item?.type === 'image' && typeof item.data === 'string' && item.mimeType) {
+              return { type: 'image', mimeType: String(item.mimeType), data: item.data };
+            }
+            return {
+              type: 'text',
+              text: typeof item.text === 'string' ? item.text : JSON.stringify(item),
+            };
+          }),
         };
       }
     } catch (error) {

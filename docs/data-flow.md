@@ -140,6 +140,7 @@ sequenceDiagram
 规则：
 
 - 结果中的文本必须是字符串；非字符串会被 JSON 序列化。
+- `browser_screenshot` 额外返回 `{ type: 'image', mimeType, data }` 内容块：`src/core/connection.js` 原样透传，服务端 `_normalize_extension_result()` 转成 MCP `ImageContent`，模型才能直接看到图片而不是 base64 文本。
 - 工具异常统一包装为 `ABM_TOOL_EXECUTION_FAILED`。
 - 相同 `tool.invoke` 的 `id` 原样回传，服务端据此完成 pending Future。
 

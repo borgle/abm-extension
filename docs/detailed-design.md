@@ -148,7 +148,7 @@ stateDiagram-v2
 `src/tools/registry.js`：
 
 - `registerTool(tool)`：按 `tool.name` 写入 Map。
-- `registerBuiltinTools()`：注册 19 个内置工具。
+- `registerBuiltinTools()`：注册 20 个内置工具。
 - `executeTool({name,args})`：
   - 找不到工具 → `{isError:true, content:[{type:"error",text:"Tool not found"}]}`。
   - 调用 `tool.execute(args)`，异常统一包成错误结果。
@@ -252,11 +252,33 @@ Base64 上传在页面主环境组装 `File`，不经过网络。URL 上传由�
 | `browser_input_sequence` | 按 `after` 延迟回放鼠标/键盘/文本事件 |
 | `browser_set_files_native` | `DOM.setFileInputFiles` |
 
+### 6.7 截图
+
+`browser_screenshot`（`src/tools/screenshot.js`）：
+
+| 参数 | 说明 |
+|---|---|
+| `mode` | `viewport`（默认）/ `fullPage` / `element` |
+| `selector` | `mode=element` 必填，先 `scrollIntoView` 再取 `getBoundingClientRect()+scrollX/Y` |
+| `format` / `quality` | `jpeg`（默认，quality 默认 70）/ `png` |
+| `maxWidth` | 回传宽度上限，默认 1280，`0` 表示不缩放 |
+| `maxHeight` | `fullPage` 裁剪上限，`0` 表示不裁剪 |
+| `downloadAs` | 填了文件名就同时写进下载目录 |
+
+实现要点：
+
+- `Page.captureScreenshot` + `clip` + `captureBeyondViewport: true`；整页尺寸取 `Page.getLayoutMetrics` 的 `cssContentSize`。
+- 截图命令单独放宽到 30 秒（`sendCommand` 的第 4 个参数），整页大图会超过默认 15 秒。
+- 缩放用 `createImageBitmap` + `OffscreenCanvas.convertToBlob`，不需要二次注入页面。
+- 返回 `content: [{type:'image', mimeType, data}, {type:'text', text: 元信息}]`；`core/connection.js` 透传 image 项，服务端 `_normalize_extension_result()` 转成 MCP `ImageContent`。
+- `chrome://`、`devtools://` 等内部页面直接报错，因为 CDP 无法截图。
+- 与 `chrome.tabs.captureVisibleTab` 的取舍：后者只能拍当前窗口活动标签的可视区，且必须先切标签打断用户，所以不用。
+
 CDP 生命周期 `src/cdp.js`：
 
 - attach 前先 detach 残留会话。
 - attach 后用 `Runtime.evaluate` 探活，失败则重建。
-- 命令超时 15 秒，探活超时 5 秒。
+- 命令超时 15 秒（可传参放宽），探活超时 5 秒。
 - 空闲 90 秒且无 in-flight 命令时自动 detach。
 - 输入事件无响应时记录 60 秒冷却，避免重复卡死。
 - 标签关闭 / `debugger.onDetach` 清理状态和工具钩子。

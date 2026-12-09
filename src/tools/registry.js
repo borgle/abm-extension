@@ -3,8 +3,8 @@
  *
  * ABM 网关通过 `tool.invoke` 下发工具名和参数，这里完成注册与执行。
  *
- * 工具清单（19 个；服务端共 21 个，browser_stage_video 与 browser_send_notice
- * 由服务端处理，不注册到扩展；工具名与服务端 abm_server/mcp_tools.py 同步）：
+ * 工具清单（20 个；服务端共 24 个，browser_stage_video 与 browser_send_notice
+ * 由服务端处理，不注册到扩展；工具名与服务端 abm_server/tools/browser.py 同步）：
  *   browser_inject_script              在页面主环境执行任意 JS
  *   browser_read_page_data             读取 window 上的点分路径
  *   browser_navigate                打开/复用标签并等待加载
@@ -24,6 +24,7 @@
  *   browser_mouse_scroll            CDP 滚轮滚动
  *   browser_input_sequence          CDP 输入事件回放
  *   browser_set_files_native        CDP 注入本机文件路径
+ *   browser_screenshot              CDP 截图（视口/整页/元素），返回 image 内容块
  */
 import { ERR } from '../constants.js';
 import { assertSessionTab, getSessionActiveTab } from '../tabs.js';
@@ -46,6 +47,7 @@ import { MouseClickTool } from './mouse-click.js';
 import { MouseScrollTool } from './mouse-scroll.js';
 import { InputSequenceTool } from './input-sequence.js';
 import { SetFilesNativeTool } from './set-files-native.js';
+import { ScreenshotTool } from './screenshot.js';
 
 /** name → 工具实例 */
 const registry = new Map();
@@ -81,6 +83,7 @@ export function registerBuiltinTools() {
     new MouseScrollTool(),
     new InputSequenceTool(),
     new SetFilesNativeTool(),
+    new ScreenshotTool(),
   ]) {
     registerTool(tool);
   }
@@ -108,6 +111,7 @@ const TAB_TOOLS = new Set([
   'browser_mouse_scroll',
   'browser_input_sequence',
   'browser_set_files_native',
+  'browser_screenshot',
 ]);
 
 async function prepareTaskArgs(name, args, context) {
